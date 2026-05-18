@@ -65,3 +65,4 @@ mlflow.db
 data/raw/
 data/processed/
 reports/figures/
+models/distilbert/
