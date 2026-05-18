@@ -9,7 +9,6 @@ env/
 .env/
 bin/
 lib/
-.venv/
 
 # 5. Configuración de Base de Datos y Seguridad
 # Seguridad y Config
@@ -58,10 +57,5 @@ yarn-error.log*
 *.sqlite
 *.db
 *.sql
+ 
 
-mlflow.db
-
-# Rutas de datos y reportes
-data/raw/
-data/processed/
-reports/figures/
