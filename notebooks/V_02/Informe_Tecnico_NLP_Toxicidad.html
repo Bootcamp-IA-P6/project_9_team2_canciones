@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Informe Técnico — Sistema de Detección de Toxicidad NLP</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:    #0B1426;
+    --blue:    #1B3B6F;
+    --accent:  #0EA5E9;
+    --gold:    #F59E0B;
+    --green:   #10B981;
+    --red:     #EF4444;
+    --orange:  #F97316;
+    --white:   #FFFFFF;
+    --off:     #F8FAFC;
+    --muted:   #94A3B8;
+    --border:  #E2E8F0;
+    --text:    #1E293B;
+    --light:   #F1F5F9;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--white);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── PORTADA ── */
+  .cover {
+    background: var(--navy);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(14,165,233,0.15) 0%, transparent 70%);
+  }
+
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: -150px; left: -150px;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245,158,11,0.1) 0%, transparent 70%);
+  }
+
+  .cover-badge {
+    display: inline-block;
+    background: rgba(14,165,233,0.2);
+    border: 1px solid rgba(14,165,233,0.4);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 4px;
+    margin-bottom: 40px;
+    width: fit-content;
+  }
+
+  .cover h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 58px;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 20px;
+    max-width: 800px;
+  }
+
+  .cover h1 em {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .cover-subtitle {
+    color: var(--muted);
+    font-size: 18px;
+    font-weight: 300;
+    max-width: 600px;
+    margin-bottom: 60px;
+  }
+
+  .cover-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 700px;
+    position: relative; z-index: 1;
+  }
+
+  .cover-meta-item {
+    border-left: 2px solid var(--accent);
+    padding-left: 16px;
+  }
+
+  .cover-meta-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 4px;
+  }
+
+  .cover-meta-value {
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .cover-winner {
+    margin-top: 50px;
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 12px;
+    padding: 20px 28px;
+    max-width: 500px;
+    position: relative; z-index: 1;
+  }
+
+  .cover-winner-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 8px;
+  }
+
+  .cover-winner-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--white);
+  }
+
+  .cover-winner-metrics {
+    display: flex;
+    gap: 20px;
+    margin-top: 10px;
+  }
+
+  .cwm {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .cwm span {
+    color: var(--green);
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 60px;
+  }
+
+  /* ── SECCIÓN ── */
+  .section {
+    padding: 70px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section:last-child { border-bottom: none; }
+
+  .section-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .section h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: var(--navy);
+    margin-bottom: 24px;
+    line-height: 1.2;
+  }
+
+  .section h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--blue);
+    margin: 28px 0 12px;
+  }
+
+  p { margin-bottom: 14px; color: #334155; }
+
+  /* ── PIPELINE ── */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 36px 0;
+    overflow-x: auto;
+    padding: 4px;
+  }
+
+  .pipe-step {
+    background: var(--navy);
+    color: var(--white);
+    padding: 14px 20px;
+    border-radius: 8px;
+    text-align: center;
+    min-width: 120px;
+    font-size: 12px;
+    font-weight: 500;
+    position: relative;
+  }
+
+  .pipe-step .pipe-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+  .pipe-step .pipe-label { color: var(--muted); font-size: 10px; font-family: 'JetBrains Mono', monospace; }
+
+  .pipe-arrow {
+    color: var(--accent);
+    font-size: 20px;
+    padding: 0 4px;
+    flex-shrink: 0;
+  }
+
+  .pipe-step.highlight { background: var(--blue); border: 2px solid var(--accent); }
+  .pipe-step.winner { background: linear-gradient(135deg, #065F46, #10B981); }
+
+  /* ── TABLA COMPARATIVA ── */
+  .table-wrap { overflow-x: auto; margin: 28px 0; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead tr {
+    background: var(--navy);
+    color: var(--white);
+  }
+
+  thead th {
+    padding: 14px 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  thead th:first-child { border-radius: 8px 0 0 0; }
+  thead th:last-child  { border-radius: 0 8px 0 0; }
+
+  tbody tr:nth-child(even) { background: var(--off); }
+  tbody tr:hover { background: #EFF6FF; }
+
+  tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .winner-col {
+    background: rgba(16,185,129,0.08) !important;
+    font-weight: 600;
+    color: var(--green) !important;
+  }
+
+  .winner-badge {
+    background: var(--green);
+    color: white;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+
+  .metric-label { font-weight: 600; color: var(--navy); }
+
+  /* ── METRIC CARDS ── */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 32px 0;
+  }
+
+  .metric-card {
+    background: var(--off);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  }
+
+  .metric-card.green { border-top: 3px solid var(--green); }
+  .metric-card.blue  { border-top: 3px solid var(--accent); }
+  .metric-card.gold  { border-top: 3px solid var(--gold); }
+  .metric-card.red   { border-top: 3px solid var(--red); }
+
+  .mc-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .mc-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .mc-delta {
+    font-size: 11px;
+    color: var(--green);
+    font-weight: 600;
+    margin-top: 6px;
+  }
+
+  /* ── BAR CHARTS ── */
+  .chart-section { margin: 32px 0; }
+
+  .chart-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .bar-group { margin-bottom: 20px; }
+
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+
+  .bar-name { font-weight: 500; color: var(--navy); }
+  .bar-val  { font-weight: 600; color: var(--text); font-family: 'JetBrains Mono', monospace; }
+
+  .bar-track {
+    height: 10px;
+    background: var(--light);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 1s ease;
+  }
+
+  /* ── OVERFIT BARS ── */
+  .overfit-bar { margin-bottom: 16px; }
+
+  .overfit-track {
+    height: 28px;
+    background: var(--light);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .overfit-fill {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: white;
+    font-family: 'JetBrains Mono', monospace;
+    border-radius: 6px;
+  }
+
+  .limit-line {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: var(--red);
+    left: 25%;
+  }
+
+  .limit-label {
+    position: absolute;
+    top: -20px;
+    left: 25%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--red);
+    font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap;
+  }
+
+  /* ── INFO BOXES ── */
+  .info-box {
+    border-left: 4px solid var(--accent);
+    background: #F0F9FF;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 20px 0;
+    font-size: 14px;
+  }
+
+  .info-box.green { border-color: var(--green); background: #F0FDF4; }
+  .info-box.gold  { border-color: var(--gold);  background: #FFFBEB; }
+  .info-box.red   { border-color: var(--red);   background: #FFF5F5; }
+
+  .info-box strong { color: var(--navy); }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: var(--navy);
+    color: #7DD3FC;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 20px 24px;
+    border-radius: 10px;
+    margin: 16px 0;
+    overflow-x: auto;
+    line-height: 1.8;
+  }
+
+  .code-block .key   { color: #93C5FD; }
+  .code-block .val   { color: #6EE7B7; }
+  .code-block .num   { color: #FCD34D; }
+  .code-block .str   { color: #FCA5A5; }
+
+  /* ── SPLIT DIAGRAM ── */
+  .split-viz {
+    display: flex;
+    height: 60px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 24px 0;
+    font-size: 12px;
+  }
+
+  .split-train {
+    background: var(--blue);
+    width: 70%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+  }
+
+  .split-val {
+    background: var(--accent);
+    width: 15%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 11px;
+  }
+
+  .split-test {
+    background: var(--gold);
+    width: 15%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 11px;
+  }
+
+  /* ── ANALYSIS GRID ── */
+  .analysis-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    margin: 28px 0;
+  }
+
+  .analysis-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .analysis-card::before {
+    content: attr(data-num);
+    position: absolute;
+    top: -10px; right: 16px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 80px;
+    color: rgba(0,0,0,0.04);
+    line-height: 1;
+  }
+
+  .analysis-card h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 10px;
+  }
+
+  .analysis-card p {
+    font-size: 13px;
+    color: #475569;
+    margin: 0;
+  }
+
+  .analysis-card.bad  { border-top: 3px solid var(--red); }
+  .analysis-card.warn { border-top: 3px solid var(--orange); }
+  .analysis-card.good { border-top: 3px solid var(--green); }
+
+  /* ── MLOPS TABLE ── */
+  .mlops-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .mlops-card {
+    background: var(--off);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .mlops-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .mlops-name {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--navy);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 3px;
+  }
+
+  .mlops-desc { font-size: 12px; color: #64748B; }
+
+  /* ── FINAL BANNER ── */
+  .final-banner {
+    background: var(--navy);
+    color: white;
+    padding: 60px;
+    text-align: center;
+  }
+
+  .final-banner h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 38px;
+    color: white;
+    margin-bottom: 16px;
+  }
+
+  .final-banner p { color: var(--muted); max-width: 600px; margin: 0 auto 32px; }
+
+  .final-metrics {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  .fm-item { text-align: center; }
+
+  .fm-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 40px;
+    color: var(--green);
+  }
+
+  .fm-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ── PAGE BREAKS ── */
+  @media print {
+    .cover { page-break-after: always; }
+    .section { page-break-inside: avoid; }
+    .no-print { display: none; }
+    body { font-size: 13px; }
+    .cover h1 { font-size: 44px; }
+    .metric-grid { grid-template-columns: repeat(4, 1fr); }
+    .analysis-grid { grid-template-columns: repeat(3, 1fr); }
+    @page { margin: 1.5cm; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .cover { padding: 40px; }
+    .cover h1 { font-size: 38px; }
+    .container { padding: 0 24px; }
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    .analysis-grid { grid-template-columns: 1fr; }
+    .mlops-grid { grid-template-columns: 1fr; }
+    .cover-meta { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PORTADA                                                   -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-badge">📄 Informe Técnico · NLP · 2024</div>
+  <h1>Sistema de Detección<br>de <em>Toxicidad</em> en<br>YouTube</h1>
+  <p class="cover-subtitle">Pipeline Machine Learning End-to-End: desde TF-IDF + Modelos Clásicos hasta Fine-Tuning de DistilBERT con infraestructura MLOps</p>
+
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Dataset</div>
+      <div class="cover-meta-value">YouToxic English · 1,000 comentarios</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Modelos</div>
+      <div class="cover-meta-value">LR · SVM · MNB · LightGBM · DistilBERT</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">MLOps</div>
+      <div class="cover-meta-value">MLflow · DagsHub · Early Stopping</div>
+    </div>
+  </div>
+
+  <div class="cover-winner">
+    <div class="cover-winner-label">🏆 Modelo seleccionado para producción</div>
+    <div class="cover-winner-value">DistilBERT Balanced (ToxicTrainer)</div>
+    <div class="cover-winner-metrics">
+      <div class="cwm">Recall <span>86.6%</span></div>
+      <div class="cwm">F1 <span>77.9%</span></div>
+      <div class="cwm">ROC-AUC <span>85.3%</span></div>
+      <div class="cwm">Overfit F1 <span style="color:#F59E0B">3.48%</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SECCIÓN 1: RESUMEN EJECUTIVO                             -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="container">
+<section class="section">
+  <div class="section-number">01 — Resumen Ejecutivo</div>
+  <h2>Visión General del Proyecto</h2>
+
+  <p>El presente proyecto detalla la construcción de un pipeline de Machine Learning <strong>End-to-End</strong> diseñado para clasificar comentarios de YouTube como "Tóxicos" o "No Tóxicos". El enfoque central ha sido la creación de un sistema robusto, trazable y altamente eficiente, pensado desde el primer momento para ser desplegado como un microservicio consumible por una aplicación web moderna.</p>
+
+  <p>La experimentación evolucionó desde técnicas clásicas de NLP (TF-IDF + Modelos Lineales) hasta el ajuste fino <em>(fine-tuning)</em> de arquitecturas Transformer (DistilBERT), apoyándose en todo momento en una infraestructura MLOps estricta mediante <strong>MLflow y DagsHub</strong> para garantizar la reproducibilidad y el control del sobreajuste.</p>
+
+  <h3>Pipeline End-to-End</h3>
+  <div class="pipeline">
+    <div class="pipe-step">
+      <span class="pipe-icon">📦</span>
+      Dataset<br>Original
+      <div class="pipe-label">1,000 rows</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step highlight">
+      <span class="pipe-icon">🧹</span>
+      Limpieza<br>NLP
+      <div class="pipe-label">Regex · Spacy</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <span class="pipe-icon">✂️</span>
+      Split<br>70/15/15
+      <div class="pipe-label">Estratificado</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step highlight">
+      <span class="pipe-icon">🔄</span>
+      Data Aug<br>Solo Train
+      <div class="pipe-label">BT + Sinónimos</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <span class="pipe-icon">⚙️</span>
+      Modelos<br>ML + Optuna
+      <div class="pipe-label">LR·SVM·MNB·LGBM</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step winner">
+      <span class="pipe-icon">🧠</span>
+      DistilBERT<br>Fine-tuning
+      <div class="pipe-label">ToxicTrainer</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <span class="pipe-icon">📊</span>
+      MLflow<br>DagsHub
+      <div class="pipe-label">MLOps</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SECCIÓN 2: INGENIERÍA DE DATOS                          -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="section-number">02 — Ingeniería de Datos</div>
+  <h2>Preprocesamiento Estratégico</h2>
+
+  <p>El dataset original (<code>youtoxic_english_1000.csv</code>) constaba de 1,000 registros con un desbalanceo moderado (53.8% Normal vs 46.2% Tóxico). Se implementó un pipeline de preprocesamiento determinista y optimizado.</p>
+
+  <h3>Pipeline de Limpieza (Modelos Clásicos)</h3>
+  <div class="code-block">
+<span class="key">def</span> preprocesar_texto(texto):
+    texto = texto.<span class="val">lower</span>()                     <span style="color:#475569"># minúsculas</span>
+    texto = re.<span class="val">sub</span>(<span class="str">r'http\S+'</span>, <span class="str">''</span>, texto)     <span style="color:#475569"># eliminar URLs</span>
+    texto = re.<span class="val">sub</span>(<span class="str">r'@\w+'</span>, <span class="str">''</span>, texto)       <span style="color:#475569"># eliminar menciones</span>
+    texto = re.<span class="val">sub</span>(<span class="str">r'[^a-zA-Z\s]'</span>, <span class="str">''</span>, texto) <span style="color:#475569"># solo letras</span>
+    texto = <span class="val">eliminar_stopwords</span>(texto)            <span style="color:#475569"># 179 stopwords EN</span>
+    texto = <span class="val">lematizar</span>(texto)                    <span style="color:#475569"># WordNetLemmatizer</span>
+    <span class="key">return</span> texto
+  </div>
+
+  <div class="info-box green">
+    <strong>✅ Resultado:</strong> Reducción del <strong>39.4%</strong> en longitud de textos — de 186.0 a 112.6 caracteres promedio. Sin valores faltantes. Sin textos vacíos.
+  </div>
+
+  <h3>Preprocesamiento para DistilBERT (Mínimo)</h3>
+  <div class="info-box gold">
+    <strong>⚠️ Importante:</strong> Para DistilBERT se aplicó <strong>solo limpieza superficial</strong> (URLs, menciones, caracteres especiales). NO se eliminaron stopwords ni se aplicó lematización — el tokenizador de DistilBERT gestiona el contexto lingüístico internamente con mayor precisión.
+  </div>
+
+  <h3>Técnicas Aplicadas</h3>
+  <div class="mlops-grid">
+    <div class="mlops-card">
+      <div class="mlops-icon">🔍</div>
+      <div>
+        <div class="mlops-name">Regex Cleaning</div>
+        <div class="mlops-desc">Eliminación de URLs, menciones (@usuario), números y caracteres especiales mediante expresiones regulares.</div>
+      </div>
+    </div>
+    <div class="mlops-card">
+      <div class="mlops-icon">🛑</div>
+      <div>
+        <div class="mlops-name">Stopwords (EN)</div>
+        <div class="mlops-desc">Eliminación de 179 palabras vacías en inglés (the, and, is...) usando NLTK. Solo para modelos clásicos.</div>
+      </div>
+    </div>
+    <div class="mlops-card">
+      <div class="mlops-icon">🌿</div>
+      <div>
+        <div class="mlops-name">Lematización</div>
+        <div class="mlops-desc">WordNetLemmatizer — colapsa derivaciones morfológicas (running → run). Solo para modelos clásicos.</div>
+      </div>
+    </div>
+    <div class="mlops-card">
+      <div class="mlops-icon">💾</div>
+      <div>
+        <div class="mlops-name">Trazabilidad</div>
+        <div class="mlops-desc">CommentId y VideoId mantenidos intactos para referenciar predicciones contra YouTube Database.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SECCIÓN 3: SPLIT Y AUGMENTATION                         -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="section-number">03 — Arquitectura de Validación</div>
+  <h2>Split Estricto y Data Augmentation</h2>
+
+  <p>Para establecer un baseline honesto, se priorizó una arquitectura de validación a prueba de fugas de datos <em>(Data Leakage)</em>.</p>
+
+  <h3>División Estratificada 70/15/15</h3>
+  <div class="split-viz">
+    <div class="split-train">🟦 TRAIN — 700 filas (70%)</div>
+    <div class="split-val">VAL<br>150</div>
+    <div class="split-test">TEST<br>150</div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Conjunto</th>
+          <th>Filas</th>
+          <th>%</th>
+          <th>Normal</th>
+          <th>Tóxico</th>
+          <th>Uso</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="metric-label">Train</td>
+          <td>700 → 1,000*</td>
+          <td>70%</td>
+          <td>377 (53.8%)</td>
+          <td>323 (46.2%)</td>
+          <td>Entrenamiento + Augmentation</td>
+        </tr>
+        <tr>
+          <td class="metric-label">Validation</td>
+          <td>150</td>
+          <td>15%</td>
+          <td>81 (53.8%)</td>
+          <td>69 (46.2%)</td>
+          <td>Optuna / Early Stopping / Val</td>
+        </tr>
+        <tr>
+          <td class="metric-label">Test</td>
+          <td>150</td>
+          <td>15%</td>
+          <td>81 (53.8%)</td>
+          <td>69 (46.2%)</td>
+          <td>Evaluación final (never touch)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:12px;color:#94A3B8">*Tras Data Augmentation el Train pasa de 700 a 1,000 comentarios con balance perfecto 1.00x</p>
+
+  <h3>Data Augmentation (Exclusivo en Train)</h3>
+  <div class="info-box red">
+    <strong>⚠️ Por qué NO hacer augmentation antes del split:</strong> Si aumentamos antes, el mismo comentario original y su versión sintética podrían caer en train y test respectivamente — el modelo "ya conocería" el test → métricas falsamente buenas (Data Leakage).
+  </div>
+
+  <div class="mlops-grid">
+    <div class="mlops-card">
+      <div class="mlops-icon">🔴</div>
+      <div>
+        <div class="mlops-name">Tóxicos: Back-Translation</div>
+        <div class="mlops-desc">Inglés → Alemán → Inglés. Solo esta técnica porque Synonym Replacement podría neutralizar palabras clave tóxicas. 323 → 500 comentarios.</div>
+      </div>
+    </div>
+    <div class="mlops-card">
+      <div class="mlops-icon">🟢</div>
+      <div>
+        <div class="mlops-name">Normales: BT + Sinónimos</div>
+        <div class="mlops-desc">Back-Translation (Alemán) + Synonym Replacement (WordNet, aug_p=0.3). Ambas seguras para clase normal. 377 → 500 comentarios.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box green">
+    <strong>✅ Resultado final:</strong> Train de 1,000 comentarios — Normal: 500 (50%) · Tóxico: 500 (50%) · Ratio: <strong>1.00x perfectamente balanceado</strong>.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SECCIÓN 4: MODELOS CLÁSICOS                             -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="section-number">04 — Baseline y Optimización</div>
+  <h2>Modelos Clásicos con Optuna</h2>
+
+  <p>Como primera iteración se entrenaron modelos tradicionales basados en representación vectorial <strong>TF-IDF</strong> (1,000 features, ngram_range=(1,2), min_df=5). Para la optimización se utilizó <strong>Optuna</strong> con 50 trials evaluando en val.csv.</p>
+
+  <div class="info-box">
+    <strong>💡 Por qué no Cross-Validation:</strong> La Data Augmentation fue realizada SOLO en train. Aplicar CV mezclaría el comentario original y su versión aumentada en distintos folds → Data Leakage. Usamos val.csv fijo como evaluador de Optuna.
+  </div>
+
+  <h3>Resultados en Test Set (150 filas)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Modelo</th>
+          <th>F1 Test</th>
+          <th>Recall</th>
+          <th>Precision</th>
+          <th>ROC-AUC</th>
+          <th>Overfit F1</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="metric-label">LR + Optuna</td>
+          <td>73.1%</td>
+          <td><strong>76.8%</strong></td>
+          <td>69.7%</td>
+          <td>80.4%</td>
+          <td style="color:var(--orange)">13.0%</td>
+        </tr>
+        <tr>
+          <td class="metric-label">SVM rbf + Optuna</td>
+          <td><strong>75.4%</strong></td>
+          <td>71.0%</td>
+          <td>80.3%</td>
+          <td>80.7%</td>
+          <td style="color:var(--red)">20.1%</td>
+        </tr>
+        <tr>
+          <td class="metric-label">MNB TF-IDF + Optuna</td>
+          <td>70.1%</td>
+          <td>69.6%</td>
+          <td>70.6%</td>
+          <td>79.9%</td>
+          <td style="color:var(--orange)">13.9%</td>
+        </tr>
+        <tr>
+          <td class="metric-label">LightGBM + Optuna</td>
+          <td>67.2%</td>
+          <td>56.5%</td>
+          <td>85.1%</td>
+          <td>76.9%</td>
+          <td style="color:var(--orange)">9.1%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Visualización: F1-Score en Test por Modelo</h3>
+  <div class="chart-section">
+    <div class="bar-group">
+      <div class="bar-label"><span class="bar-name">LR + Optuna</span><span class="bar-val">73.1%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:73.1%;background:linear-gradient(90deg,#3949AB,#5C6BC0)"></div></div>
+    </div>
+    <div class="bar-group">
+      <div class="bar-label"><span class="bar-name">SVM rbf + Optuna</span><span class="bar-val">75.4%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:75.4%;background:linear-gradient(90deg,#00838F,#00ACC1)"></div></div>
+    </div>
+    <div class="bar-group">
+      <div class="bar-label"><span class="bar-name">MNB TF-IDF + Optuna</span><span class="bar-val">70.1%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:70.1%;background:linear-gradient(90deg,#6A1B9A,#9C27B0)"></div></div>
+    </div>
+    <div class="bar-group">
+      <div class="bar-label"><span class="bar-name">LightGBM + Optuna</span><span class="bar-val">67.2%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:67.2%;background:linear-gradient(90deg,#E65100,#FB8C00)"></div></div>
+    </div>
+    <div class="bar-group" style="margin-top:20px">
+      <div class="bar-label"><span class="bar-name" style="color:var(--green);font-weight:700">DistilBERT Balanced 🏆</span><span class="bar-val" style="color:var(--green)">77.9%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:77.9%;background:linear-gradient(90deg,#065F46,#10B981)"></div></div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Conclusión del baseline clásico:</strong> LightGBM mostró overfitting más controlado (9.1%) pero las peores métricas de test. LR Optuna destacó en Recall (76.8%) siendo el mejor modelo clásico. <strong>Todos los modelos clásicos superaban el límite de 5% de overfitting</strong>, evidenciando la limitación de datos (1,000 comentarios).
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SECCIÓN 5: DISTILBERT                                    -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="section-number">05 — Deep Learning</div>
+  <h2>Fine-Tuning de DistilBERT</h2>
+
+  <p>Para superar los límites del TF-IDF (que ignora el contexto posicional de las palabras), el proyecto migró a un modelo Transformer bidireccional pre-entrenado: <strong>DistilBERT (distilbert-base-uncased)</strong>.</p>
+
+  <h3>Configuración de Entrenamiento</h3>
+  <div class="code-block">
+<span class="key">TrainingArguments</span>(
+    model = <span class="str">"distilbert-base-uncased"</span>,
+    num_train_epochs = <span class="num">3</span>,
+    per_device_train_batch_size = <span class="num">16</span>,
+    learning_rate = <span class="num">2e-5</span>,
+    warmup_ratio = <span class="num">0.1</span>,
+    weight_decay = <span class="num">0.01</span>,
+    evaluation_strategy = <span class="str">"epoch"</span>,
+    load_best_model_at_end = <span class="val">True</span>,    <span style="color:#475569"># Early Stopping</span>
+    metric_for_best_model = <span class="str">"f1"</span>,
+    fp16 = <span class="val">True</span>,                      <span style="color:#475569"># GPU T4 (Colab)</span>
+)
+  </div>
+
+  <h3>Estrategias Clave</h3>
+  <div class="mlops-grid">
+    <div class="mlops-card">
+      <div class="mlops-icon">⚖️</div>
+      <div>
+        <div class="mlops-name">ToxicTrainer (class_weights)</div>
+        <div class="mlops-desc">Clase personalizada en PyTorch que inyecta pesos de penalización asimétricos en la función de pérdida, forzando a la red a priorizar la detección tóxica.</div>
+      </div>
+    </div>
+    <div class="mlops-card">
+      <div class="mlops-icon">🛑</div>
+      <div>
+        <div class="mlops-name">Early Stopping</div>
+        <div class="mlops-desc">El sistema monitoreó la caída del error en Validación época a época. Descartó automáticamente la época 3 (memorización) recuperando el modelo óptimo.</div>
+      </div>
+    </div>
+    <div class="mlops-card">
+      <div class="mlops-icon">📄</div>
+      <div>
+        <div class="mlops-name">Dataset Original</div>
+        <div class="mlops-desc">DistilBERT entrenado con textos reales sin augmentation — evita patrones artificiales en el espacio semántico del Transformer.</div>
+      </div>
+    </div>
+    <div class="mlops-card">
+      <div class="mlops-icon">🚀</div>
+      <div>
+        <div class="mlops-name">GPU T4 (Colab)</div>
+        <div class="mlops-desc">Entrenamiento en Google Colab con aceleración fp16. Artefacto final: model.safetensors + tokenizer (~247MB comprimido).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SECCIÓN 6: RESULTADOS COMPARATIVOS                      -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="section-number">06 — Resultados y Evaluación</div>
+  <h2>Auditoría Comparativa en Test Set</h2>
+
+  <p>Para determinar el candidato definitivo al despliegue, se realizó una auditoría cruzada en el conjunto de Test (150 filas puras e independientes). <strong>Métricas reales extraídas del notebook de DagsHub.</strong></p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Métrica / KPI</th>
+          <th>LR Baseline</th>
+          <th>DistilBERT NoAugment</th>
+          <th>DistilBERT Balanced <span class="winner-badge">FINAL</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="metric-label">Accuracy (Test)</td>
+          <td>0.7526</td>
+          <td>0.7622</td>
+          <td class="winner-col">0.7692</td>
+        </tr>
+        <tr>
+          <td class="metric-label">F1-Score (Test)</td>
+          <td>0.7503</td>
+          <td>0.7301</td>
+          <td class="winner-col">0.7785</td>
+        </tr>
+        <tr>
+          <td class="metric-label">Precision (Test)</td>
+          <td>0.7553</td>
+          <td>0.7796</td>
+          <td class="winner-col">0.7073</td>
+        </tr>
+        <tr>
+          <td class="metric-label" style="color:var(--red)">Recall (Test) 🚀</td>
+          <td>0.7526</td>
+          <td>0.6865</td>
+          <td class="winner-col" style="color:var(--green);font-size:16px">0.8657</td>
+        </tr>
+        <tr>
+          <td class="metric-label">ROC-AUC (Test)</td>
+          <td>0.8017</td>
+          <td>0.8532</td>
+          <td class="winner-col">0.8529</td>
+        </tr>
+        <tr>
+          <td class="metric-label">Overfit Acc</td>
+          <td>0.0968</td>
+          <td>—</td>
+          <td class="winner-col">0.0464</td>
+        </tr>
+        <tr>
+          <td class="metric-label">Overfit F1 📉</td>
+          <td>0.0968</td>
+          <td>0.1527</td>
+          <td class="winner-col" style="color:var(--green)">0.0348 ✅</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Métricas Clave del Modelo Ganador</h3>
+  <div class="metric-grid">
+    <div class="metric-card green">
+      <div class="mc-value">86.6%</div>
+      <div class="mc-label">Recall</div>
+      <div class="mc-delta">+14.4% vs LR Baseline</div>
+    </div>
+    <div class="metric-card blue">
+      <div class="mc-value">77.9%</div>
+      <div class="mc-label">F1-Score</div>
+      <div class="mc-delta">+2.8% vs LR Baseline</div>
+    </div>
+    <div class="metric-card gold">
+      <div class="mc-value">85.3%</div>
+      <div class="mc-label">ROC-AUC</div>
+      <div class="mc-delta">+5.1% vs LR Baseline</div>
+    </div>
+    <div class="metric-card green">
+      <div class="mc-value">3.48%</div>
+      <div class="mc-label">Overfit F1</div>
+      <div class="mc-delta">✅ Controlado (&lt; 5%)</div>
+    </div>
+  </div>
+
+  <h3>Control de Overfitting</h3>
+  <div class="chart-section">
+    <div style="position:relative;padding-top:24px">
+      <div class="limit-label">Límite 5%</div>
+
+      <div class="overfit-bar">
+        <div class="bar-label">
+          <span class="bar-name">LR Baseline</span>
+          <span class="bar-val" style="color:var(--red)">9.68%</span>
+        </div>
+        <div class="overfit-track">
+          <div class="overfit-fill" style="width:48.4%;background:var(--red)">9.68%</div>
+          <div class="limit-line"></div>
+        </div>
+      </div>
+
+      <div class="overfit-bar">
+        <div class="bar-label">
+          <span class="bar-name">DistilBERT NoAugment</span>
+          <span class="bar-val" style="color:var(--red)">15.27%</span>
+        </div>
+        <div class="overfit-track">
+          <div class="overfit-fill" style="width:76.35%;background:var(--orange)">15.27%</div>
+          <div class="limit-line"></div>
+        </div>
+      </div>
+
+      <div class="overfit-bar">
+        <div class="bar-label">
+          <span class="bar-name">DistilBERT Balanced 🏆</span>
+          <span class="bar-val" style="color:var(--green)">3.48%</span>
+        </div>
+        <div class="overfit-track">
+          <div class="overfit-fill" style="width:17.4%;background:var(--green)">3.48% ✅</div>
+          <div class="limit-line"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Recall: Clave de Negocio</h3>
+  <div class="chart-section">
+    <div class="chart-title">Recall comparativo (detectar más tóxicos = reducir falsos negativos)</div>
+    <div class="bar-group">
+      <div class="bar-label"><span class="bar-name">LR Baseline</span><span class="bar-val">75.26%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:75.26%;background:#3949AB"></div></div>
+    </div>
+    <div class="bar-group">
+      <div class="bar-label"><span class="bar-name">DistilBERT NoAugment</span><span class="bar-val">68.65%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:68.65%;background:var(--orange)"></div></div>
+    </div>
+    <div class="bar-group">
+      <div class="bar-label"><span class="bar-name" style="color:var(--green);font-weight:700">DistilBERT Balanced 🏆</span><span class="bar-val" style="color:var(--green)">86.57%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:86.57%;background:linear-gradient(90deg,#065F46,#10B981)"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SECCIÓN 7: ANÁLISIS CRÍTICO                             -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="section-number">07 — Análisis Crítico</div>
+  <h2>Lecciones de la Experimentación</h2>
+
+  <div class="analysis-grid">
+    <div class="analysis-card bad" data-num="1">
+      <h4>❌ El Falso Triunfo del Baseline</h4>
+      <p>Aunque la Regresión Logística mostraba un F1 competitivo (0.7503), su overfitting (9.68%) superaba el límite. Además, el Recall de 75.3% dejaba escapar 1 de cada 4 comentarios tóxicos — inaceptable para un sistema de moderación en producción.</p>
+    </div>
+    <div class="analysis-card warn" data-num="2">
+      <h4>⚠️ Transformer Base Desbalanceado</h4>
+      <p>DistilBERT sin class_weights sufrió un castigo severo en Recall (68.65%) porque priorizaba el error de la clase mayoritaria. El overfitting de 15.27% delataba memorización en la época 3. El modelo aprendía a decir "no tóxico" por defecto.</p>
+    </div>
+    <div class="analysis-card good" data-num="3">
+      <h4>✅ ToxicTrainer — Modelo Elegido</h4>
+      <p>Al balancear las pérdidas asimétricamente e implementar Early Stopping, el Recall se disparó al 86.57%. El overfitting_f1 cayó a 3.48% — <strong>único modelo que cumple el límite del 5%</strong>. Estable, robusto y listo para producción.</p>
+    </div>
+  </div>
+
+  <div class="info-box green" style="margin-top:24px">
+    <strong>🎯 Por qué el F1-Score es la métrica clave:</strong> El F1-Score representa el equilibrio óptimo entre Precision y Recall. En un sistema de moderación real, banear comentarios que no son completamente ofensivos (Falsos Positivos) supone un daño directo a usuarios legítimos y genera una experiencia injusta. Por ello, el equipo decidió priorizar el F1-Score como métrica principal: garantiza detectar el mayor número de comentarios tóxicos reales sin penalizar innecesariamente a usuarios cuyo lenguaje pueda ser ambiguo o borderline. Es la métrica más equilibrada y responsable para este caso de uso en producción.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SECCIÓN 8: MLOPS                                        -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="section-number">08 — Infraestructura MLOps</div>
+  <h2>MLflow + DagsHub</h2>
+
+  <p>El ciclo completo de experimentación fue gobernado bajo prácticas de MLOps. Se estandarizó la captura de métricas críticas para todo el equipo, garantizando comparabilidad directa entre todos los experimentos.</p>
+
+  <h3>Métricas Estandarizadas del Equipo</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Nombre en MLflow</th><th>Descripción</th><th>Valor DistilBERT Balanced</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>accuracy_train</code></td><td>Accuracy en entrenamiento</td><td>0.8156</td></tr>
+        <tr><td><code>accuracy_test</code></td><td>Accuracy en test</td><td>0.7692</td></tr>
+        <tr><td><code>f1_train</code></td><td>F1-Score en entrenamiento</td><td>0.8134</td></tr>
+        <tr><td><code>f1_test</code></td><td>F1-Score en test</td><td>0.7785</td></tr>
+        <tr><td><code>precision_test</code></td><td>Precision en test</td><td>0.7073</td></tr>
+        <tr><td><code>recall_test</code></td><td>Recall en test (métrica clave)</td><td><strong style="color:var(--green)">0.8657</strong></td></tr>
+        <tr><td><code>roc_auc_test</code></td><td>Área bajo curva ROC</td><td>0.8529</td></tr>
+        <tr><td><code>overfitting_acc</code></td><td>Brecha accuracy (train - test)</td><td>0.0464</td></tr>
+        <tr><td><code>overfitting_f1</code></td><td>Brecha F1 (train - test)</td><td><strong style="color:var(--green)">0.0348 ✅</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="info-box">
+    <strong>🔗 DagsHub:</strong> <code>https://dagshub.com/gemita284/Project_9_NLP_Team2.mlflow</code><br>
+    Run ID: <code>73b3f325cdf94711a95e7d454a14c937</code> (DistilBERT Balanced Final)
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SECCIÓN 9: CONCLUSIÓN                                   -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="section-number">09 — Conclusión</div>
+  <h2>Preparación para Despliegue</h2>
+
+  <p>La iteración tecnológica —desde un pipeline de limpieza estricto hasta la adopción de arquitecturas Transformer— ha resultado en un modelo altamente robusto. La elección de aplicar Optuna sobre un Validation Set aislado garantizó métricas puras y realistas.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>KPI</th><th>Objetivo</th><th>Resultado</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="metric-label">Overfitting F1</td><td>&lt; 5%</td><td>3.48%</td><td style="color:var(--green);font-weight:600">✅ CUMPLIDO</td></tr>
+        <tr><td class="metric-label">Recall</td><td>&gt; 75%</td><td>86.57%</td><td style="color:var(--green);font-weight:600">✅ SUPERADO</td></tr>
+        <tr><td class="metric-label">F1-Score</td><td>&gt; 70%</td><td>77.85%</td><td style="color:var(--green);font-weight:600">✅ SUPERADO</td></tr>
+        <tr><td class="metric-label">ROC-AUC</td><td>&gt; 80%</td><td>85.29%</td><td style="color:var(--green);font-weight:600">✅ SUPERADO</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Artefacto de Producción</h3>
+  <div class="code-block">
+mi_modelo_toxicidad/
+├── <span class="val">model.safetensors</span>       <span style="color:#475569"># Pesos del modelo (sin estados optimizer)</span>
+├── <span class="val">config.json</span>             <span style="color:#475569"># Arquitectura DistilBERT</span>
+├── <span class="val">tokenizer.json</span>          <span style="color:#475569"># Tokenizador WordPiece</span>
+├── <span class="val">tokenizer_config.json</span>   <span style="color:#475569"># Configuración tokenizador</span>
+└── <span class="val">special_tokens_map.json</span> <span style="color:#475569"># Tokens especiales [CLS] [SEP] [PAD]</span>
+
+<span class="str">Size: ~247MB comprimido · Listo para contenedor Docker</span>
+  </div>
+
+  <h3>Próximos Pasos</h3>
+  <div class="mlops-grid">
+    <div class="mlops-card">
+      <div class="mlops-icon">📺</div>
+      <div>
+        <div class="mlops-name">YouTube Data API v3</div>
+        <div class="mlops-desc">Extraer más comentarios para ampliar el dataset y reducir el overfitting residual. Mayor variedad = mejor generalización.</div>
+      </div>
+    </div>
+    <div class="mlops-card">
+      <div class="mlops-icon">🌐</div>
+      <div>
+        <div class="mlops-name">Despliegue Público</div>
+        <div class="mlops-desc">Encapsular el modelo en contenedor Docker y exponer vía API (FastAPI). Despliegue en servidor accesible públicamente.</div>
+      </div>
+    </div>
+    <div class="mlops-card">
+      <div class="mlops-icon">🗄️</div>
+      <div>
+        <div class="mlops-name">Base de Datos</div>
+        <div class="mlops-desc">Guardar predicciones con CommentId y VideoId para trazabilidad completa. Nivel Experto del proyecto.</div>
+      </div>
+    </div>
+    <div class="mlops-card">
+      <div class="mlops-icon">⚡</div>
+      <div>
+        <div class="mlops-name">Seguimiento Real-time</div>
+        <div class="mlops-desc">Monitoreo en tiempo real de comentarios de un video específico mediante URL de YouTube. Nivel Avanzado.</div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- BANNER FINAL                                             -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="final-banner">
+  <h2>DistilBERT Balanced — Modelo Seleccionado</h2>
+  <p>El único modelo que cumple simultáneamente el límite de overfitting (&lt;5%) y supera todos los KPIs de negocio. Listo para producción.</p>
+  <div class="final-metrics">
+    <div class="fm-item">
+      <div class="fm-val">86.6%</div>
+      <div class="fm-label">Recall</div>
+    </div>
+    <div class="fm-item">
+      <div class="fm-val">77.9%</div>
+      <div class="fm-label">F1-Score</div>
+    </div>
+    <div class="fm-item">
+      <div class="fm-val">85.3%</div>
+      <div class="fm-label">ROC-AUC</div>
+    </div>
+    <div class="fm-item">
+      <div class="fm-val" style="color:var(--gold)">3.48%</div>
+      <div class="fm-label">Overfit F1</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
