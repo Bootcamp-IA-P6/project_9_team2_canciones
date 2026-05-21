@@ -12,6 +12,7 @@ dependencies = [
     "deep-translator>=1.11.4",
     "emoji>=2.15.0",
     "fastapi>=0.136.1",
+    "httpx>=0.28.1",
     "ipykernel>=7.2.0",
     "ipython>=9.13.0",
     "joblib>=1.5.3",
