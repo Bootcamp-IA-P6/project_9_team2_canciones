@@ -215,26 +215,40 @@ Project_9_NLP_Team2/
 │   └── processed/                    # Datasets procesados (no versionados)
 │
 ├── notebooks/
-│   ├── V_01/                         # Raúl Machaca
+│   ├── V_01/                         # Naizabeth Bermúdez
 │   │   ├── 0.1-eda-exploracion-inicial.ipynb
 │   │   ├── 1.0-limpieza-de-datos.ipynb
 │   │   └── 2.0-entrenamiento-modelo.ipynb
-│   ├── V_02/                         # Naizabeth Bermúdez
+│   │
+│   ├── V_02/                         # Gema Yébenes 
 │   │   ├── 00_eda_V02.ipynb
 │   │   ├── 01_preprocesamiento_V02.ipynb
-│   │   └── 02_split_augmentation_V02.ipynb
+│   │   ├── 02_split_augmentation_V02.ipynb
+│   │   ├── 03_entrenamiento_baseline_V02.ipynb
+│   │   ├── 04_optimizacion_optuna_V02.ipynb
+│   │   ├── 05_Preprocesamiento_DistilBERT_V02.ipynb
+│   │   ├── 06_entrenamiento_distilbert_V02.ipynb
+│   │   └── Informe_Tecnico_NLP_Toxicidad.html
+│   │
 │   ├── V_03/                         # Maryori Cruz
 │   │   ├── EDA_Toxic_Comments_v03.ipynb
 │   │   ├── Preprocessing_NLP_v03.ipynb
 │   │   ├── Split_Augmentation_v03.ipynb
 │   │   ├── Model_Training_v03.ipynb
 │   │   └── Optuna_Tuning_v03.ipynb
-│   └── V_04/                         # Gema Yébenes (modelo ganador)
-│       └── DistilBERT_finetuning.ipynb
+│   │
+│   └── V_04/                         # Raúl Machaca
+│       ├── 00_eda_V04.ipynb
+│       ├── 01_preprocesamiento_V04.ipynb
+│       ├── 02_entrenamiento_baseline_V04.ipynb
+│       ├── 03_preprocesamiento_distilbert_V04.ipynb
+│       ├── 04_distilbert_V04.ipynb
+│       └── 05_distilbert_optimizado_V04.ipynb
 │
 ├── models/                           # Modelos serializados
 ├── reports/
-│   └── figures/                      # Gráficas y visualizaciones del EDA
+│   ├── figures/                      # Gráficas y visualizaciones del EDA
+│   └── Informe_Tecnico_NLP_Toxicidad.pdf
 ├── scripts/                          # Scripts auxiliares
 ├── src/                              # Código fuente modular
 ├── test/                             # Tests unitarios
