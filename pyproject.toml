@@ -9,6 +9,12 @@ dependencies = [
     "datasets>=4.8.5",
     "emoji>=2.15.0",
     "fastapi>=0.136.1",
+<<<<<<< HEAD
+=======
+    "httpx>=0.28.1",
+    "ipykernel>=7.2.0",
+    "ipython>=9.13.0",
+>>>>>>> develop
     "joblib>=1.5.3",
     "lightgbm>=4.6.0",
     "mlflow>=3.12.0",

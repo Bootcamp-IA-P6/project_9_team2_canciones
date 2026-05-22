@@ -59,3 +59,14 @@ yarn-error.log*
 *.sql
  
 
+<<<<<<< HEAD
+=======
+mlflow.db
+
+# Rutas de datos y reportes
+data/raw/
+data/processed/
+reports/figures/
+models/*
+!models/.gitkeep
+>>>>>>> develop
