@@ -284,6 +284,35 @@ mlflow.set_experiment('youtube_toxic_comments')
 
 ---
 
+## 📄 Informe Técnico
+
+El informe técnico completo del proyecto documenta toda la arquitectura, decisiones técnicas, resultados y análisis comparativo de los modelos.
+
+📥 **[Descargar Informe Técnico (PDF)](./reports/Informe%20Técnico%20—%20Sistema%20de%20Detección%20de%20Toxicidad%20NLP.pdf)**
+
+### Contenido del informe
+
+| Sección | Descripción |
+|---------|-------------|
+| **01 Resumen Ejecutivo** | Visión general del pipeline End-to-End |
+| **02 Ingeniería de Datos** | Preprocesamiento con NLTK/spaCy — reducción del 39.4% |
+| **03 Arquitectura de Validación** | Split 70/15/15 y Data Augmentation sin leakage |
+| **04 Baseline + Optuna** | LR · SVM · MNB · LightGBM con 50 trials |
+| **05 DistilBERT** | Fine-tuning con ToxicTrainer y Early Stopping |
+| **06 Resultados** | Auditoría comparativa en Test Set (150 filas) |
+| **07 Análisis Crítico** | Por qué DistilBERT Balanced gana |
+| **08 MLOps** | Métricas estandarizadas del equipo en DagsHub |
+| **09 Conclusión** | KPIs cumplidos y próximos pasos |
+
+### Resultados clave (del informe)
+
+| Modelo | F1 Test | Recall | Overfit F1 | ROC-AUC |
+|--------|---------|--------|------------|---------|
+| LR Baseline | 0.7503 | 0.7526 | 9.68% ❌ | 0.8017 |
+| DistilBERT NoAugment | 0.7301 | 0.6865 | 15.27% ❌ | 0.8532 |
+| **DistilBERT Balanced** 🏆 | **0.7785** | **0.8657** | **3.48% ✅** | **0.8529** |
+
+
 ## 👥 Equipo
 
 | Miembro | GitHub | Contribución principal |
